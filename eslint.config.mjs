@@ -6,25 +6,25 @@ import prettierPlugin from "eslint-plugin-prettier";
 import prettierConfig from "eslint-config-prettier";
 
 export default defineConfig([
-  {
-    files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
+    {
+        files: ["**/*.{js,mjs,cjs,ts,mts,cts}"],
 
-    plugins: {
-      prettier: prettierPlugin,
-      js,
+        plugins: {
+            prettier: prettierPlugin,
+            js,
+        },
+
+        extends: ["js/recommended"],
+
+        languageOptions: {
+            sourceType: "module",
+            globals: globals.browser,
+        },
+
+        rules: {
+            ...prettierConfig.rules,
+            "prettier/prettier": "error",
+        },
     },
-
-    extends: ["js/recommended"],
-
-    languageOptions: {
-      sourceType: "module",
-      globals: globals.browser,
-    },
-
-    rules: {
-      ...prettierConfig.rules,
-      "prettier/prettier": "error",
-    },
-  },
-  tseslint.configs.recommended,
+    tseslint.configs.recommended,
 ]);
