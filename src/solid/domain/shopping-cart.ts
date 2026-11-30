@@ -1,4 +1,4 @@
-import { CartItem } from "./interfaces/cart-item";
+import { CartItem } from "./cart-item";
 
 export class ShoppingCart {
     private readonly _items: CartItem[] = [];

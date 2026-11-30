@@ -1,6 +1,6 @@
 import { ShoppingCart } from "./shopping-cart";
 import { Messenger } from "../services/messenger";
-import { OrderStatus } from "./interfaces/order-status";
+import { OrderStatus } from "./order-status";
 import { OrderRepository } from "../services/order-repository";
 
 export class Order {
