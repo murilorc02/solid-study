@@ -1,4 +1,7 @@
 import { Order } from "./domain/order";
+import { PaymentMethod } from "./domain/payment-method";
+import { CreditCard } from "./domain/payments/credit-card";
+import { GiftCard } from "./domain/payments/gift-card";
 import { PricingEngine } from "./domain/pricing-engine";
 import { Product } from "./domain/product";
 import { FlatOff } from "./domain/rules/flat-off";
@@ -13,10 +16,12 @@ cart.addItem(new Product("Cap", 20.99));
 cart.addItem(new Product("Shirt", 34.99));
 
 console.log(cart.items);
-console.log(cart.priceTotals());
+console.log(`Total: ${cart.priceTotals()}`);
 
 const flatDiscount = 5;
 const percentDiscount = 35;
+
+// ================================ OCP ================================
 
 const engine = new PricingEngine();
 engine.register(new PercentOff("CHRISTMAS26", percentDiscount, 200));
@@ -30,6 +35,20 @@ console.log(
     `Final price with ${percentDiscount}% promo: ${postPromoPercent}\n`,
     `Final price with ${flatDiscount} flat promo: ${postPromoFlat}\n`,
 );
+
+// ================================ LSP ================================
+
+const paymentMethods: PaymentMethod[] = [];
+paymentMethods.push(new GiftCard(80));
+paymentMethods.push(new CreditCard(200));
+
+for (const [i, method] of paymentMethods.entries()) {
+    const payResult = method.pay(postPromoFlat);
+    console.log(`${i + 1}:`, payResult);
+    if (payResult.status === "success") break;
+}
+
+// =====================================================================
 
 const order = new Order(cart, new OrderRepository(), new Messenger());
 order.checkout();
