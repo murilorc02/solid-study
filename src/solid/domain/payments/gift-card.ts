@@ -1,34 +1,14 @@
 import { PaymentMethod } from "../payment-method";
-import { PaymentResult, PaymentStatus } from "./payment-result";
+import { PaymentResult } from "./payment-result";
+import { processPurchase } from "./process-purchase";
 
 export class GiftCard implements PaymentMethod {
     constructor(private balance: number) {}
 
     pay(amount: number): PaymentResult {
-        let status: PaymentStatus = "failed";
-
-        if (this.balance == 0)
-            return {
-                status: "failed",
-                message: "Payment failed: No balance available",
-            };
-
-        if (this.balance >= amount) {
-            status = "success";
-        }
-
-        if (this.balance < amount) {
-            amount = this.balance;
-            status = "partial";
-        }
-
-        this.balance -= amount;
-
-        return {
-            status: status,
-            message: "Payment completed",
-            amountSpent: amount,
-            remainingBalance: this.balance,
-        };
+        const result = processPurchase(this.balance, amount);
+        if (result.status === "success" || result.status === "partial")
+            this.balance -= result.amountSpent;
+        return result;
     }
 }

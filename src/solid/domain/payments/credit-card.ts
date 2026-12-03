@@ -1,35 +1,14 @@
 import { PaymentMethod } from "../payment-method";
-import { PaymentResult, PaymentStatus } from "./payment-result";
+import { PaymentResult } from "./payment-result";
+import { processPurchase } from "./process-purchase";
 
 export class CreditCard implements PaymentMethod {
     constructor(private limit: number) {}
 
     pay(amount: number): PaymentResult {
-        let status: PaymentStatus = "failed";
-
-        if (this.limit == 0) {
-            return {
-                status: "failed",
-                message: "Payment failed: No balance available",
-            };
-        }
-
-        if (this.limit >= amount) {
-            status = "success";
-        }
-
-        if (this.limit < amount) {
-            amount = this.limit;
-            status = "partial";
-        }
-
-        this.limit -= amount;
-
-        return {
-            status: status,
-            message: "Payment successful",
-            amountSpent: amount,
-            remainingBalance: this.limit,
-        };
+        const result = processPurchase(this.limit, amount);
+        if (result.status === "success" || result.status === "partial")
+            this.limit -= result.amountSpent;
+        return result;
     }
 }

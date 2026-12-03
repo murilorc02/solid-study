@@ -42,10 +42,16 @@ const paymentMethods: PaymentMethod[] = [];
 paymentMethods.push(new GiftCard(80));
 paymentMethods.push(new CreditCard(200));
 
+let remaining = postPromoFlat;
 for (const [i, method] of paymentMethods.entries()) {
-    const payResult = method.pay(postPromoFlat);
+    const payResult = method.pay(remaining);
     console.log(`${i + 1}:`, payResult);
+
     if (payResult.status === "success") break;
+
+    if (payResult.status === "partial" && payResult.amountSpent > 0) {
+        remaining -= payResult.amountSpent;
+    }
 }
 
 // =====================================================================
