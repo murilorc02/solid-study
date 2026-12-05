@@ -1,14 +1,20 @@
+import { CartItem } from "./domain/cart-item";
 import { Order } from "./domain/order";
 import { PaymentMethod } from "./domain/payment-method";
 import { CreditCard } from "./domain/payments/credit-card";
 import { GiftCard } from "./domain/payments/gift-card";
 import { PricingEngine } from "./domain/pricing-engine";
 import { Product } from "./domain/product";
+import { DigitalProduct } from "./domain/product/digital-product";
+import { Downloadable, isDownloadable } from "./domain/product/downloadable";
+import { PhysicalProduct } from "./domain/product/physical-product";
+import { isShippable } from "./domain/product/shippable";
 import { FlatOff } from "./domain/rules/flat-off";
 import { PercentOff } from "./domain/rules/percent-off";
 import { ShoppingCart } from "./domain/shopping-cart";
 import { Messenger } from "./services/messenger";
 import { OrderRepository } from "./services/order-repository";
+import { ShippingCalc } from "./services/shipping-calc";
 
 const cart = new ShoppingCart();
 cart.addItem(new Product("Shoes", 59.99));
@@ -53,6 +59,25 @@ for (const [i, method] of paymentMethods.entries()) {
         remaining -= payResult.amountSpent;
     }
 }
+
+// ================================ ISP ================================
+
+const forShipping: PhysicalProduct[] = [];
+const forDownload: (CartItem & Downloadable)[] = [];
+cart.addItem(new PhysicalProduct("Laptop", 1000, 1.4));
+cart.addItem(new PhysicalProduct("Keyboard", 80, 0.6));
+cart.addItem(new DigitalProduct("OS License", 10, "os.licensing/key=Ad301uJi"));
+
+for (const item of cart.items) {
+    if (isShippable(item)) forShipping.push(item);
+    if (isDownloadable(item)) forDownload.push(item);
+}
+
+console.log(forShipping);
+
+const shippingCalc = new ShippingCalc(2);
+const shippingVal = shippingCalc.calculate(forShipping);
+console.log(`Shipping value: ${shippingVal.toFixed(2)}`);
 
 // =====================================================================
 
