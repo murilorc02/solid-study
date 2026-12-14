@@ -8,7 +8,7 @@ import { Product } from "./domain/product";
 import { DigitalProduct } from "./domain/product/digital-product";
 import { Downloadable, isDownloadable } from "./domain/product/downloadable";
 import { PhysicalProduct } from "./domain/product/physical-product";
-import { isShippable } from "./domain/product/shippable";
+import { isShippable, Shippable } from "./domain/product/shippable";
 import { FlatOff } from "./domain/rules/flat-off";
 import { PercentOff } from "./domain/rules/percent-off";
 import { ShoppingCart } from "./domain/shopping-cart";
@@ -62,7 +62,7 @@ for (const [i, method] of paymentMethods.entries()) {
 
 // ================================ ISP ================================
 
-const forShipping: PhysicalProduct[] = [];
+const forShipping: (CartItem & Shippable)[] = [];
 const forDownload: (CartItem & Downloadable)[] = [];
 cart.addItem(new PhysicalProduct("Laptop", 1000, 1.4));
 cart.addItem(new PhysicalProduct("Keyboard", 80, 0.6));
